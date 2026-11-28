@@ -100,3 +100,36 @@ CREATE TABLE orders (
 
 -- Index on the foreign key column to speed up "orders of a user" lookups.
 CREATE INDEX idx_orders_user_id ON orders (user_id);
+
+
+
+-- -------------------------------------------------------------
+-- Table: order_items
+-- Purpose: junction table linking orders and products (many-to-many)
+-- Relationship: order_id -> orders, product_id -> products
+-- Note: unit_price_idr stores the price at purchase time (price snapshot);
+--       quantity can represent the number of licenses bought.
+-- -------------------------------------------------------------
+CREATE TABLE order_items (
+    order_item_id   SERIAL         PRIMARY KEY,
+    order_id        INTEGER        NOT NULL,
+    product_id      INTEGER        NOT NULL,
+    quantity        INTEGER        NOT NULL DEFAULT 1,
+    unit_price_idr  NUMERIC(12,2)  NOT NULL,
+
+    CONSTRAINT fk_order_items_order
+        FOREIGN KEY (order_id) REFERENCES orders (order_id) ON DELETE CASCADE,
+    CONSTRAINT fk_order_items_product
+        FOREIGN KEY (product_id) REFERENCES products (product_id),
+    CONSTRAINT uq_order_items_order_product
+        UNIQUE (order_id, product_id),
+    CONSTRAINT chk_order_items_quantity
+        CHECK (quantity > 0),
+    CONSTRAINT chk_order_items_unit_price_idr
+        CHECK (unit_price_idr >= 0)
+);
+
+-- Index on product_id (order_id is already covered by the UNIQUE constraint above).
+CREATE INDEX idx_order_items_product_id ON order_items (product_id);
+
+
