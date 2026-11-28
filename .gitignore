@@ -1,0 +1,30 @@
+# ===== Operating system files =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Editor / IDE settings =====
+.vscode/
+.idea/
+*.swp
+
+# ===== Secrets and environment variables =====
+.env
+.env.*
+!.env.example
+
+# ===== Database dumps and backups (may contain real data) =====
+*.dump
+*.backup
+*.bak
+
+# ===== Logs and temporary files =====
+*.log
+*.tmp
+.psql_history
+
+# ===== Python (for upcoming backend modules) =====
+.venv/
+venv/
+__pycache__/
+*.pyc
