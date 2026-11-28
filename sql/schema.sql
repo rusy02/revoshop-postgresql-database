@@ -38,3 +38,35 @@ CREATE TABLE categories (
     description    TEXT,
     created_at     TIMESTAMPTZ   NOT NULL DEFAULT NOW()
 );
+
+
+-- -------------------------------------------------------------
+-- Table: products
+-- Purpose: digital backend modules sold in the store
+-- Relationship: each product belongs to exactly one category
+-- -------------------------------------------------------------
+CREATE TABLE products (
+    product_id                SERIAL         PRIMARY KEY,
+    category_id               INTEGER        NOT NULL,
+    product_name              VARCHAR(150)   NOT NULL,
+    sku                       VARCHAR(50)    NOT NULL UNIQUE,
+    description               TEXT,
+    difficulty_level          VARCHAR(20)    NOT NULL,
+    estimated_duration_hours  SMALLINT       NOT NULL,
+    price_idr                 NUMERIC(12,2)  NOT NULL,
+    is_active                 BOOLEAN        NOT NULL DEFAULT TRUE,
+    created_at                TIMESTAMPTZ    NOT NULL DEFAULT NOW(),
+    updated_at                TIMESTAMPTZ    NOT NULL DEFAULT NOW(),
+
+    CONSTRAINT fk_products_category
+        FOREIGN KEY (category_id) REFERENCES categories (category_id),
+    CONSTRAINT chk_products_difficulty_level
+        CHECK (difficulty_level IN ('beginner', 'intermediate', 'advanced')),
+    CONSTRAINT chk_products_estimated_duration_hours
+        CHECK (estimated_duration_hours > 0),
+    CONSTRAINT chk_products_price_idr
+        CHECK (price_idr >= 0)
+);
+
+-- Index on the foreign key column to speed up JOINs and category filters.
+CREATE INDEX idx_products_category_id ON products (category_id);
